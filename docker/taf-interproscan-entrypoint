@@ -1,0 +1,48 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+INTERPROSCAN_HOME="${INTERPROSCAN_HOME:-/opt/interproscan}"
+INTERPROSCAN="${INTERPROSCAN_HOME}/interproscan.sh"
+
+if [[ ! -x "$INTERPROSCAN" ]]; then
+  echo "taf-interproscan: cannot find executable $INTERPROSCAN" >&2
+  exit 127
+fi
+
+skip_data_check=0
+needs_data_check=0
+
+for arg in "$@"; do
+  case "$arg" in
+    -h|--help|-help|--helpshort|-version|--version)
+      skip_data_check=1
+      ;;
+    -i|--input|--input=*)
+      needs_data_check=1
+      ;;
+  esac
+done
+
+if [[ "${TAF_INTERPROSCAN_SKIP_DATA_CHECK:-}" == "1" ]]; then
+  skip_data_check=1
+fi
+
+if [[ "$needs_data_check" == "1" && "$skip_data_check" != "1" && ! -d "${INTERPROSCAN_HOME}/data" ]]; then
+  cat >&2 <<'EOF'
+taf-interproscan: InterProScan data directory is not mounted.
+
+This TAFFISH app packages the InterProScan 5.77-108.0 software runtime, but it
+does not bundle the large InterProScan data archive. Download the matching
+interproscan-data-5.77-108.0.tar.gz package from the official EBI distribution,
+verify its checksum, and mount the extracted data directory at:
+
+  /opt/interproscan/data
+
+For reproducible offline runs, add -dp or --disable-precalc so InterProScan
+does not call the EBI match lookup web service.
+EOF
+  exit 78
+fi
+
+cd "$INTERPROSCAN_HOME"
+exec "$INTERPROSCAN" "$@"

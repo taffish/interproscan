@@ -18,7 +18,7 @@ RUN set -eux; \
     tmp=/tmp/taf-interproscan-data-helper; \
     rm -rf "${tmp}"; \
     mkdir -p "${tmp}"; \
-    (cd "${tmp}" && interproscan-download-data --dry-run 2>&1 | grep -F "Archive URL: https://ftp.ebi.ac.uk/pub/software/unix/iprscan/5/5.77-108.0/interproscan-data-5.77-108.0.tar.gz" >/dev/null); \
+    (cd "${tmp}" && interproscan-download-data --dry-run 2>&1 | grep -F "Archive URL: https://ftp.ebi.ac.uk/pub/software/unix/iprscan/5/5.77-108.0/alt/interproscan-data-5.77-108.0.tar.gz" >/dev/null); \
     mkdir -p "${tmp}/existing/5.77-108.0/data"; \
     interproscan-download-data --db-root "${tmp}/existing" 2>&1 | grep -F "Existing DBROOT/5.77-108.0/data directory found: ${tmp}/existing/5.77-108.0/data" >/dev/null; \
     rm -rf "${tmp}"; \

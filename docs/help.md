@@ -1,4 +1,4 @@
-taf-interproscan 5.77-108.0-r2
+taf-interproscan 5.77-108.0-r3
 
 TAFFISH wrapper for InterProScan 5.77-108.0, the InterPro software runtime for
 protein family, domain, site, GO-term, pathway, and functional annotation.

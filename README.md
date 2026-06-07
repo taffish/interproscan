@@ -13,9 +13,9 @@ does not bundle the large InterProScan data archive.
 
 - name: `interproscan`
 - command: `taf-interproscan`
-- version: `5.77-108.0-r2`
+- version: `5.77-108.0-r3`
 - kind: `tool`
-- image: `ghcr.io/taffish/interproscan:5.77-108.0-r2`
+- image: `ghcr.io/taffish/interproscan:5.77-108.0-r3`
 - upstream: InterProScan `5.77-108.0`
 - runtime version: `InterProScan version 5.77-108.0`
 - default command: `taf-interproscan-entrypoint`
@@ -94,7 +94,7 @@ Full analyses require the matching data package from the official EBI
 distribution:
 
 ```text
-https://ftp.ebi.ac.uk/pub/software/unix/iprscan/5/5.77-108.0/
+https://ftp.ebi.ac.uk/pub/software/unix/iprscan/5/5.77-108.0/alt/
 ```
 
 ### Recommended helper setup
@@ -202,8 +202,8 @@ manual backend args above.
 Manual setup is equivalent to the helper:
 
 ```sh
-curl -O https://ftp.ebi.ac.uk/pub/software/unix/iprscan/5/5.77-108.0/interproscan-data-5.77-108.0.tar.gz
-curl -O https://ftp.ebi.ac.uk/pub/software/unix/iprscan/5/5.77-108.0/interproscan-data-5.77-108.0.tar.gz.md5
+curl -O https://ftp.ebi.ac.uk/pub/software/unix/iprscan/5/5.77-108.0/alt/interproscan-data-5.77-108.0.tar.gz
+curl -O https://ftp.ebi.ac.uk/pub/software/unix/iprscan/5/5.77-108.0/alt/interproscan-data-5.77-108.0.tar.gz.md5
 md5sum -c interproscan-data-5.77-108.0.tar.gz.md5
 mkdir -p ~/.local/share/taffish/databases/interproscan/5.77-108.0
 tar -xzf interproscan-data-5.77-108.0.tar.gz \

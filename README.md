@@ -13,9 +13,9 @@ does not bundle the large InterProScan data archive.
 
 - name: `interproscan`
 - command: `taf-interproscan`
-- version: `5.77-108.0-r1`
+- version: `5.77-108.0-r2`
 - kind: `tool`
-- image: `ghcr.io/taffish/interproscan:5.77-108.0-r1`
+- image: `ghcr.io/taffish/interproscan:5.77-108.0-r2`
 - upstream: InterProScan `5.77-108.0`
 - runtime version: `InterProScan version 5.77-108.0`
 - default command: `taf-interproscan-entrypoint`
@@ -51,11 +51,9 @@ taf-interproscan interproscan.sh -help
 taf-interproscan interproscan.sh -version
 ```
 
-Run a protein FASTA scan after mounting the matching data directory:
+Run a protein FASTA scan after preparing the matching data directory:
 
 ```sh
-TAFFISH_CONTAINER_BACKEND=docker \
-TAFFISH_DOCKER_RUN_ARGS="-v /path/to/interproscan-5.77-108.0/data:/opt/interproscan/data:ro" \
 taf-interproscan \
   -i proteins.faa \
   -f TSV,XML,GFF3 \
@@ -69,8 +67,6 @@ taf-interproscan \
 Run a nucleotide FASTA scan:
 
 ```sh
-TAFFISH_CONTAINER_BACKEND=docker \
-TAFFISH_DOCKER_RUN_ARGS="-v /path/to/interproscan-5.77-108.0/data:/opt/interproscan/data:ro" \
 taf-interproscan \
   -i transcripts.fa \
   -t n \
@@ -85,35 +81,140 @@ runtime directly:
 
 ```sh
 taf-interproscan interproscan.sh -version
+taf-interproscan interproscan-download-data --help
 taf-interproscan java -version
 taf-interproscan python3 --version
-taf-interproscan sh -lc 'ls /opt/interproscan/bin | head'
+taf-interproscan ls /opt/interproscan/bin
 ```
 
 ## Data Setup
 
 The official InterProScan container does not include the required analysis data.
-Download the matching data package separately from the official EBI
+Full analyses require the matching data package from the official EBI
 distribution:
 
 ```text
 https://ftp.ebi.ac.uk/pub/software/unix/iprscan/5/5.77-108.0/
 ```
 
-Recommended data preparation:
+### Recommended helper setup
+
+The helper is packaged inside the image. It downloads the fixed
+`interproscan-data-5.77-108.0.tar.gz` archive, downloads or uses the `.md5`
+checksum, verifies MD5, extracts the data, and leaves it at:
+
+```text
+<database-root>/5.77-108.0/data
+```
+
+For a personal install:
+
+```sh
+mkdir -p ~/.local/share/taffish/databases/interproscan
+cd ~/.local/share/taffish/databases/interproscan
+taf-interproscan interproscan-download-data
+```
+
+For an administrator or shared-site install:
+
+```sh
+sudo mkdir -p /usr/local/share/taffish/databases/interproscan
+sudo chown "$(id -u):$(id -g)" /usr/local/share/taffish/databases/interproscan
+cd /usr/local/share/taffish/databases/interproscan
+taf-interproscan interproscan-download-data
+sudo chmod -R a+rX /usr/local/share/taffish/databases/interproscan
+```
+
+The helper runs inside the container. The safest pattern is to `cd` into the
+host database root and run the helper without `--db-root`, because TAFFISH
+mounts the current working directory by default. If `--db-root` is used, choose
+a path already visible to the selected container backend.
+
+Useful helper commands:
+
+```sh
+taf-interproscan interproscan-download-data --help
+taf-interproscan interproscan-download-data --dry-run
+taf-interproscan interproscan-download-data --remove-archive
+```
+
+If rootful Docker leaves host files owned by root, fix ownership on the host:
+
+```sh
+sudo chown -R "$(id -u):$(id -g)" <database-root>
+```
+
+### Persistent reuse and auto-mount
+
+`taf-interproscan` automatically mounts an existing data directory read-only to
+the in-container InterProScan path:
+
+```text
+/opt/interproscan/data
+```
+
+Auto-mount priority:
+
+1. `TAFFISH_INTERPROSCAN_DATA_PATH`, if it points to a data directory.
+2. `~/.local/share/taffish/databases/interproscan/5.77-108.0/data`
+3. `/usr/local/share/taffish/databases/interproscan/5.77-108.0/data`
+4. `/opt/taffish/databases/interproscan/5.77-108.0/data`
+
+If a site already has the data elsewhere, link it once:
+
+```sh
+sudo mkdir -p /usr/local/share/taffish/databases/interproscan/5.77-108.0
+sudo ln -sfn /abs/path/interproscan-data \
+  /usr/local/share/taffish/databases/interproscan/5.77-108.0/data
+taf-interproscan test -d /opt/interproscan/data
+```
+
+For a one-off path:
+
+```sh
+TAFFISH_INTERPROSCAN_DATA_PATH=/abs/path/interproscan-data \
+taf-interproscan -i proteins.faa -f TSV -d iprscan_out -dp
+```
+
+Manual mount fallback:
+
+```sh
+TAFFISH_INTERPROSCAN_AUTO_MOUNT=0 \
+TAFFISH_DOCKER_RUN_ARGS="-v /abs/path/interproscan-data:/opt/interproscan/data:ro" \
+taf-interproscan -i proteins.faa -f TSV -d iprscan_out -dp
+```
+
+Use `TAFFISH_PODMAN_RUN_ARGS` for Podman. For Apptainer:
+
+```sh
+TAFFISH_INTERPROSCAN_AUTO_MOUNT=0 \
+TAFFISH_APPTAINER_RUN_ARGS="--bind /abs/path/interproscan-data:/opt/interproscan/data:ro" \
+taf-interproscan -i proteins.faa -f TSV -d iprscan_out -dp
+```
+
+Auto-mount resolves symlinks to their physical target before binding. If that
+target is not readable or not allowed by Docker Desktop, Podman, or Apptainer,
+set `TAFFISH_INTERPROSCAN_DATA_PATH` to a backend-visible real path or use the
+manual backend args above.
+
+### Manual official setup
+
+Manual setup is equivalent to the helper:
 
 ```sh
 curl -O https://ftp.ebi.ac.uk/pub/software/unix/iprscan/5/5.77-108.0/interproscan-data-5.77-108.0.tar.gz
 curl -O https://ftp.ebi.ac.uk/pub/software/unix/iprscan/5/5.77-108.0/interproscan-data-5.77-108.0.tar.gz.md5
 md5sum -c interproscan-data-5.77-108.0.tar.gz.md5
-tar -xzf interproscan-data-5.77-108.0.tar.gz
+mkdir -p ~/.local/share/taffish/databases/interproscan/5.77-108.0
+tar -xzf interproscan-data-5.77-108.0.tar.gz \
+  -C ~/.local/share/taffish/databases/interproscan/5.77-108.0
 ```
 
-Mount the extracted `data` directory into the container at
-`/opt/interproscan/data`. The TAFFISH wrapper adds an early preflight check for
-normal `-i/--input` scans so missing data fails quickly with a clear message
-instead of starting a long InterProScan job and then failing deep inside member
-database binaries.
+After extraction, confirm that the final directory exists:
+
+```text
+~/.local/share/taffish/databases/interproscan/5.77-108.0/data
+```
 
 ## Reproducibility And Network
 
@@ -126,7 +227,8 @@ flows and reproducible offline runs, prefer:
 ```
 
 This forces local calculations against the mounted data archive and avoids
-runtime dependence on the remote match lookup service.
+runtime dependence on the remote match lookup service. The packaged data helper
+requires network access only when the user explicitly runs it.
 
 ## Common Options
 
@@ -165,7 +267,8 @@ Packaged runtime contents include:
 - InterProScan Java libraries and configuration
 - InterProScan test FASTA/XML files
 - bundled member database binaries under `/opt/interproscan/bin`
-- `taf-interproscan-entrypoint`, a small TAFFISH data preflight shim
+- `taf-interproscan-entrypoint`, a TAFFISH data preflight shim
+- `interproscan-download-data-5.77-108.0` and `interproscan-download-data`
 
 The data directory is not packaged:
 
@@ -205,18 +308,20 @@ installing licensed components under the locations expected by InterProScan.
 
 The TAFFISH smoke metadata validates:
 
-- `taf-interproscan-entrypoint`, `interproscan.sh`, Java, Python, Perl, and shell
+- `taf-interproscan-entrypoint`, `interproscan.sh`, Java, Python, Perl, shell,
+  and the data helper commands
 - upstream runtime version `InterProScan version 5.77-108.0`
 - upstream help surface and representative analyses
 - the `-dp/--disable-precalc` offline option
+- helper `--help`, helper `--dry-run`, and existing-data idempotence
 - the absence of bundled `/opt/interproscan/data`
 - the TAFFISH preflight error for missing data on normal input scans
 - representative bundled binaries such as HMMER and PRINTS executables
 - InterProScan configuration entries for data and match lookup service paths
 
-Smoke does not run a full InterProScan analysis because that requires the
-external data archive and can be slow. Full scientific validation should be run
-with a mounted data archive and representative inputs for the intended workflow.
+Smoke does not download the production data archive and does not run a full
+InterProScan analysis. Full scientific validation should be run with a mounted
+data archive and representative inputs for the intended workflow.
 
 ## License And Citation
 

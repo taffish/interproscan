@@ -1,0 +1,277 @@
+#!/bin/sh
+set -eu
+
+VERSION=5.77-108.0
+DEFAULT_DBROOT="${PWD:-.}"
+DBROOT="${TAFFISH_INTERPROSCAN_DBROOT:-$DEFAULT_DBROOT}"
+BASE_URL="${TAFFISH_INTERPROSCAN_DATA_BASE_URL:-https://ftp.ebi.ac.uk/pub/software/unix/iprscan/5/5.77-108.0}"
+ARCHIVE_NAME="interproscan-data-${VERSION}.tar.gz"
+ARCHIVE_URL="${TAFFISH_INTERPROSCAN_DATA_URL:-${BASE_URL}/${ARCHIVE_NAME}}"
+MD5_URL="${TAFFISH_INTERPROSCAN_DATA_MD5_URL:-${ARCHIVE_URL}.md5}"
+EXPECTED_MD5="${TAFFISH_INTERPROSCAN_DATA_MD5:-}"
+DRY_RUN=0
+REMOVE_ARCHIVE=0
+FORCE=0
+
+usage() {
+  cat <<'EOF'
+interproscan-download-data-5.77-108.0
+
+Download and prepare the InterProScan 5.77-108.0 data archive.
+
+This command is packaged inside taf-interproscan. By default it writes to the
+current working directory:
+  $PWD
+
+The command downloads the fixed interproscan-data-5.77-108.0.tar.gz archive,
+downloads or uses its MD5 checksum, creates DBROOT/downloads, extracts the data
+under DBROOT/5.77-108.0, and leaves the default auto-mount path:
+  DBROOT/5.77-108.0/data
+
+Usage:
+  interproscan-download-data-5.77-108.0 [options]
+  interproscan-download-data [options]
+
+Options:
+  --db-root DIR       Install under DIR instead of the current DBROOT.
+  --remove-archive    Delete the compressed archive after extraction.
+  --force             Re-download and re-extract even if data already exists.
+  --dry-run           Print planned paths and URLs without downloading.
+  -h, --help          Show this help text.
+
+Environment overrides:
+  TAFFISH_INTERPROSCAN_DBROOT        Same as --db-root.
+  TAFFISH_INTERPROSCAN_DATA_BASE_URL Base URL for the data archive.
+  TAFFISH_INTERPROSCAN_DATA_URL      Full archive URL.
+  TAFFISH_INTERPROSCAN_DATA_MD5_URL  Full .md5 URL.
+  TAFFISH_INTERPROSCAN_DATA_MD5      Expected archive MD5 hex string.
+
+Examples:
+  mkdir -p ~/.local/share/taffish/databases/interproscan
+  cd ~/.local/share/taffish/databases/interproscan
+  taf-interproscan interproscan-download-data
+
+  sudo mkdir -p /usr/local/share/taffish/databases/interproscan
+  sudo chown "$(id -u):$(id -g)" /usr/local/share/taffish/databases/interproscan
+  cd /usr/local/share/taffish/databases/interproscan
+  taf-interproscan interproscan-download-data
+  sudo chmod -R a+rX /usr/local/share/taffish/databases/interproscan
+
+  taf-interproscan interproscan-download-data --db-root "$PWD/interproscan-db"
+  taf-interproscan interproscan-download-data --remove-archive
+
+The helper runs inside the container. Prefer cd into the host database root and
+run without --db-root. If --db-root is used, choose a path already visible to
+the selected container backend.
+
+After installation, taf-interproscan automatically reuses
+DBROOT/5.77-108.0/data when DBROOT is one of the documented personal or site
+database directories. For other paths, set TAFFISH_INTERPROSCAN_DATA_PATH to
+DBROOT/5.77-108.0/data.
+
+If DBROOT/5.77-108.0/data already exists, this helper leaves it unchanged
+unless --force is used.
+
+On rootful Docker/Linux, host files created by the container may be owned by
+root. If needed, fix ownership on the host after download:
+  sudo chown -R "$(id -u):$(id -g)" /path/to/database-root
+EOF
+}
+
+while [ "$#" -gt 0 ]; do
+  case "$1" in
+    --db-root)
+      if [ "$#" -lt 2 ]; then
+        printf >&2 'missing value for --db-root\n'
+        exit 1
+      fi
+      DBROOT=$2
+      shift 2
+      ;;
+    --db-root=*)
+      DBROOT=${1#--db-root=}
+      shift
+      ;;
+    --remove-archive)
+      REMOVE_ARCHIVE=1
+      shift
+      ;;
+    --force)
+      FORCE=1
+      shift
+      ;;
+    --dry-run)
+      DRY_RUN=1
+      shift
+      ;;
+    -h|--help)
+      usage
+      exit 0
+      ;;
+    *)
+      printf >&2 'unknown option: %s\n' "$1"
+      usage >&2
+      exit 1
+      ;;
+  esac
+done
+
+need_cmd() {
+  if ! command -v "$1" >/dev/null 2>&1; then
+    printf >&2 'missing required command: %s\n' "$1"
+    exit 1
+  fi
+}
+
+download_file() {
+  url=$1
+  out=$2
+  if command -v curl >/dev/null 2>&1; then
+    curl -fL --retry 5 --retry-delay 10 -C - -o "$out" "$url"
+  elif command -v wget >/dev/null 2>&1; then
+    wget -c -O "$out" "$url"
+  elif command -v python3 >/dev/null 2>&1; then
+    python3 - "$url" "$out" <<'PY'
+import sys
+import urllib.request
+
+url, out = sys.argv[1], sys.argv[2]
+with urllib.request.urlopen(url) as response, open(out, "wb") as handle:
+    while True:
+        chunk = response.read(1024 * 1024)
+        if not chunk:
+            break
+        handle.write(chunk)
+PY
+  else
+    printf >&2 'missing curl, wget, or python3 for downloading\n'
+    exit 1
+  fi
+}
+
+file_md5() {
+  file=$1
+  if command -v md5sum >/dev/null 2>&1; then
+    md5sum "$file" | sed 's/[[:space:]].*$//'
+  elif command -v md5 >/dev/null 2>&1; then
+    md5 -q "$file"
+  elif command -v python3 >/dev/null 2>&1; then
+    python3 - "$file" <<'PY'
+import hashlib
+import sys
+
+path = sys.argv[1]
+digest = hashlib.md5()
+with open(path, "rb") as handle:
+    for chunk in iter(lambda: handle.read(1024 * 1024), b""):
+        digest.update(chunk)
+print(digest.hexdigest())
+PY
+  else
+    printf >&2 'missing md5sum, md5, or python3 for checksum verification\n'
+    exit 1
+  fi
+}
+
+read_expected_md5() {
+  if [ -n "$EXPECTED_MD5" ]; then
+    printf '%s\n' "$EXPECTED_MD5"
+    return
+  fi
+  if [ ! -s "$MD5_FILE" ]; then
+    printf >&2 'Downloading MD5 file...\n'
+    download_file "$MD5_URL" "$MD5_FILE"
+  fi
+  md5_value=$(sed -n 's/^\([[:xdigit:]]\{32\}\).*$/\1/p' "$MD5_FILE" | sed -n '1p')
+  if [ -z "$md5_value" ]; then
+    printf >&2 'could not parse MD5 from %s\n' "$MD5_FILE"
+    exit 1
+  fi
+  printf '%s\n' "$md5_value"
+}
+
+checksum_ok() {
+  file=$1
+  expected=$(read_expected_md5 | tr 'A-F' 'a-f')
+  actual=$(file_md5 "$file" | tr 'A-F' 'a-f')
+  [ "$expected" = "$actual" ]
+}
+
+need_cmd tar
+need_cmd find
+need_cmd ln
+need_cmd sed
+need_cmd tr
+
+DOWNLOAD_DIR="${DBROOT}/downloads"
+ARCHIVE="${DOWNLOAD_DIR}/${ARCHIVE_NAME}"
+MD5_FILE="${ARCHIVE}.md5"
+VERSION_DIR="${DBROOT}/${VERSION}"
+DATA_DIR="${VERSION_DIR}/data"
+
+printf 'InterProScan data version: %s\n' "$VERSION"
+printf 'Destination root: %s\n' "$DBROOT"
+printf 'Version directory: %s\n' "$VERSION_DIR"
+printf 'Data directory: %s\n' "$DATA_DIR"
+printf 'Download directory: %s\n' "$DOWNLOAD_DIR"
+printf 'Archive: %s\n' "$ARCHIVE"
+
+if [ "$DRY_RUN" = 1 ]; then
+  printf 'Archive URL: %s\n' "$ARCHIVE_URL"
+  printf 'MD5 URL: %s\n' "$MD5_URL"
+  if [ -n "$EXPECTED_MD5" ]; then
+    printf 'Expected MD5: %s\n' "$EXPECTED_MD5"
+  else
+    printf 'Expected MD5: downloaded from MD5 URL at runtime\n'
+  fi
+  exit 0
+fi
+
+if [ "$FORCE" = 0 ] && [ -d "$DATA_DIR" ]; then
+  printf 'Existing DBROOT/5.77-108.0/data directory found: %s\n' "$DATA_DIR"
+  printf 'Leaving existing data unchanged. Use --force to download and extract again.\n'
+  printf '\nValidate with:\n'
+  printf '  taf-interproscan interproscan.sh -version\n'
+  exit 0
+fi
+
+mkdir -p "$DBROOT" "$DOWNLOAD_DIR" "$VERSION_DIR"
+
+if [ "$FORCE" = 1 ] && [ -L "$DATA_DIR" ]; then
+  rm -f "$DATA_DIR"
+fi
+
+if [ "$FORCE" = 0 ] && [ -s "$ARCHIVE" ] && checksum_ok "$ARCHIVE"; then
+  printf 'Archive already exists and checksum is valid.\n'
+else
+  printf 'Downloading InterProScan data archive...\n'
+  download_file "$ARCHIVE_URL" "$ARCHIVE"
+  printf 'Verifying checksum...\n'
+  checksum_ok "$ARCHIVE"
+fi
+
+printf 'Extracting archive under %s ...\n' "$VERSION_DIR"
+tar -xzf "$ARCHIVE" -C "$VERSION_DIR"
+
+if [ ! -d "$DATA_DIR" ]; then
+  candidate=$(find "$VERSION_DIR" -maxdepth 3 -type d -name data -print | sed -n '1p')
+  if [ -n "$candidate" ] && [ -d "$candidate" ]; then
+    ln -sfn "$candidate" "$DATA_DIR"
+  fi
+fi
+
+if [ ! -d "$DATA_DIR" ]; then
+  printf >&2 'could not locate extracted data directory under %s\n' "$VERSION_DIR"
+  exit 1
+fi
+
+if [ "$REMOVE_ARCHIVE" = 1 ]; then
+  rm -f "$ARCHIVE" "$MD5_FILE"
+  printf 'Removed archive and MD5 file from: %s\n' "$DOWNLOAD_DIR"
+fi
+
+printf '\nDone. Future taf-interproscan runs will automatically reuse:\n'
+printf '  %s\n' "$DATA_DIR"
+printf 'when it is installed under a documented personal or site database path.\n'
+printf 'For other locations, use:\n'
+printf '  TAFFISH_INTERPROSCAN_DATA_PATH=%s taf-interproscan interproscan.sh -version\n' "$DATA_DIR"

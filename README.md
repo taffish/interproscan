@@ -4,8 +4,8 @@ TAFFISH wrapper for [InterProScan](https://www.ebi.ac.uk/interpro/), the
 InterPro protein sequence analysis system for protein family, domain, site,
 GO-term, pathway, and functional annotation workflows.
 
-This repository packages upstream InterProScan `5.77-108.0` as a TAFFISH tool
-app. It uses the official `interpro/interproscan:5.77-108.0` software image as
+This repository packages upstream InterProScan `5.78-109.0` as a TAFFISH tool
+app. It uses the official `interpro/interproscan:5.78-109.0` software image as
 the base image, keeps the InterProScan runtime layout intact, and deliberately
 does not bundle the large InterProScan data archive.
 
@@ -13,18 +13,18 @@ does not bundle the large InterProScan data archive.
 
 - name: `interproscan`
 - command: `taf-interproscan`
-- version: `5.77-108.0-r3`
+- version: `5.78-109.0-r1`
 - kind: `tool`
-- image: `ghcr.io/taffish/interproscan:5.77-108.0-r3`
-- upstream: InterProScan `5.77-108.0`
-- runtime version: `InterProScan version 5.77-108.0`
+- image: `ghcr.io/taffish/interproscan:5.78-109.0-r1`
+- upstream: InterProScan `5.78-109.0`
+- runtime version: `InterProScan version 5.78-109.0`
 - default command: `taf-interproscan-entrypoint`
 - upstream command: `interproscan.sh`
 - native platform: `linux/amd64`
 
-The `5.77-108.0` version is intentionally kept complete. Upstream InterProScan
-versions bind an InterProScan software release (`5.77`) to an InterPro data
-release (`108.0`), and the software/data archive must match.
+The `5.78-109.0` version is intentionally kept complete. Upstream InterProScan
+versions bind an InterProScan software release (`5.78`) to an InterPro data
+release (`109.0`), and the software/data archive must match.
 
 ## Install
 
@@ -94,17 +94,17 @@ Full analyses require the matching data package from the official EBI
 distribution:
 
 ```text
-https://ftp.ebi.ac.uk/pub/software/unix/iprscan/5/5.77-108.0/alt/
+https://ftp.ebi.ac.uk/pub/software/unix/iprscan/5/5.78-109.0/alt/
 ```
 
 ### Recommended helper setup
 
 The helper is packaged inside the image. It downloads the fixed
-`interproscan-data-5.77-108.0.tar.gz` archive, downloads or uses the `.md5`
+`interproscan-data-5.78-109.0.tar.gz` archive, downloads or uses the `.md5`
 checksum, verifies MD5, extracts the data, and leaves it at:
 
 ```text
-<database-root>/5.77-108.0/data
+<database-root>/5.78-109.0/data
 ```
 
 For a personal install:
@@ -156,16 +156,16 @@ the in-container InterProScan path:
 Auto-mount priority:
 
 1. `TAFFISH_INTERPROSCAN_DATA_PATH`, if it points to a data directory.
-2. `~/.local/share/taffish/databases/interproscan/5.77-108.0/data`
-3. `/usr/local/share/taffish/databases/interproscan/5.77-108.0/data`
-4. `/opt/taffish/databases/interproscan/5.77-108.0/data`
+2. `~/.local/share/taffish/databases/interproscan/5.78-109.0/data`
+3. `/usr/local/share/taffish/databases/interproscan/5.78-109.0/data`
+4. `/opt/taffish/databases/interproscan/5.78-109.0/data`
 
 If a site already has the data elsewhere, link it once:
 
 ```sh
-sudo mkdir -p /usr/local/share/taffish/databases/interproscan/5.77-108.0
+sudo mkdir -p /usr/local/share/taffish/databases/interproscan/5.78-109.0
 sudo ln -sfn /abs/path/interproscan-data \
-  /usr/local/share/taffish/databases/interproscan/5.77-108.0/data
+  /usr/local/share/taffish/databases/interproscan/5.78-109.0/data
 taf-interproscan test -d /opt/interproscan/data
 ```
 
@@ -202,18 +202,18 @@ manual backend args above.
 Manual setup is equivalent to the helper:
 
 ```sh
-curl -O https://ftp.ebi.ac.uk/pub/software/unix/iprscan/5/5.77-108.0/alt/interproscan-data-5.77-108.0.tar.gz
-curl -O https://ftp.ebi.ac.uk/pub/software/unix/iprscan/5/5.77-108.0/alt/interproscan-data-5.77-108.0.tar.gz.md5
-md5sum -c interproscan-data-5.77-108.0.tar.gz.md5
-mkdir -p ~/.local/share/taffish/databases/interproscan/5.77-108.0
-tar -xzf interproscan-data-5.77-108.0.tar.gz \
-  -C ~/.local/share/taffish/databases/interproscan/5.77-108.0
+curl -O https://ftp.ebi.ac.uk/pub/software/unix/iprscan/5/5.78-109.0/alt/interproscan-data-5.78-109.0.tar.gz
+curl -O https://ftp.ebi.ac.uk/pub/software/unix/iprscan/5/5.78-109.0/alt/interproscan-data-5.78-109.0.tar.gz.md5
+md5sum -c interproscan-data-5.78-109.0.tar.gz.md5
+mkdir -p ~/.local/share/taffish/databases/interproscan/5.78-109.0
+tar -xzf interproscan-data-5.78-109.0.tar.gz \
+  -C ~/.local/share/taffish/databases/interproscan/5.78-109.0
 ```
 
 After extraction, confirm that the final directory exists:
 
 ```text
-~/.local/share/taffish/databases/interproscan/5.77-108.0/data
+~/.local/share/taffish/databases/interproscan/5.78-109.0/data
 ```
 
 ## Reproducibility And Network
@@ -255,8 +255,8 @@ the selected `-f`, `-d`, `-b`, and `-o` options.
 The image is based on the official Docker image:
 
 ```text
-interpro/interproscan:5.77-108.0
-digest: sha256:e9483dc0f22c6da38043ee05d35cc7e5b895c3386fa21d7895b97658e9a7fcf6
+interpro/interproscan:5.78-109.0
+digest: sha256:dc58b7c147fbbf00c2dd4f5ced42121fc1e8841fcbc7cc2c484380248ff76d11
 ```
 
 Packaged runtime contents include:
@@ -268,7 +268,7 @@ Packaged runtime contents include:
 - InterProScan test FASTA/XML files
 - bundled member database binaries under `/opt/interproscan/bin`
 - `taf-interproscan-entrypoint`, a TAFFISH data preflight shim
-- `interproscan-download-data-5.77-108.0` and `interproscan-download-data`
+- `interproscan-download-data-5.78-109.0` and `interproscan-download-data`
 
 The data directory is not packaged:
 
@@ -278,7 +278,7 @@ The data directory is not packaged:
 
 ## Platform
 
-The official `interpro/interproscan:5.77-108.0` image is published as
+The official `interpro/interproscan:5.78-109.0` image is published as
 `linux/amd64`. This TAFFISH release therefore declares native support for
 `linux/amd64` only.
 
@@ -291,7 +291,7 @@ depends on whether the host/site can run amd64 containers.
 
 This app packages the InterProScan software runtime only. It does not include:
 
-- the `interproscan-data-5.77-108.0.tar.gz` data archive
+- the `interproscan-data-5.78-109.0.tar.gz` data archive
 - licensed analyses such as Phobius, SignalP, and TMHMM
 - PANTHER resources absent from the official software image without data
 - a bundled offline copy of the EBI match lookup service
@@ -310,7 +310,7 @@ The TAFFISH smoke metadata validates:
 
 - `taf-interproscan-entrypoint`, `interproscan.sh`, Java, Python, Perl, shell,
   and the data helper commands
-- upstream runtime version `InterProScan version 5.77-108.0`
+- upstream runtime version `InterProScan version 5.78-109.0`
 - upstream help surface and representative analyses
 - the `-dp/--disable-precalc` offline option
 - helper `--help`, helper `--dry-run`, and existing-data idempotence

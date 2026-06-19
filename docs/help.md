@@ -1,6 +1,6 @@
-taf-interproscan 5.77-108.0-r3
+taf-interproscan 5.78-109.0-r1
 
-TAFFISH wrapper for InterProScan 5.77-108.0, the InterPro software runtime for
+TAFFISH wrapper for InterProScan 5.78-109.0, the InterPro software runtime for
 protein family, domain, site, GO-term, pathway, and functional annotation.
 
 Usage:
@@ -30,7 +30,7 @@ Command mode:
 
 Data requirement:
   This app packages the InterProScan software runtime only. It does not bundle
-  the large interproscan-data-5.77-108.0.tar.gz archive. Full analyses require
+  the large interproscan-data-5.78-109.0.tar.gz archive. Full analyses require
   the matching data directory mounted at:
 
     /opt/interproscan/data
@@ -47,16 +47,16 @@ Data requirement:
     taf-interproscan interproscan-download-data
     sudo chmod -R a+rX /usr/local/share/taffish/databases/interproscan
 
-  The helper writes 5.77-108.0/data under the current database root, downloads
+  The helper writes 5.78-109.0/data under the current database root, downloads
   the official archive and .md5 file, verifies MD5, and leaves existing data
   unchanged unless --force is used. It downloads only when explicitly run.
 
 Persistent reuse:
   Auto-mount priority:
     1. TAFFISH_INTERPROSCAN_DATA_PATH, if it points to a data directory.
-    2. ~/.local/share/taffish/databases/interproscan/5.77-108.0/data
-    3. /usr/local/share/taffish/databases/interproscan/5.77-108.0/data
-    4. /opt/taffish/databases/interproscan/5.77-108.0/data
+    2. ~/.local/share/taffish/databases/interproscan/5.78-109.0/data
+    3. /usr/local/share/taffish/databases/interproscan/5.78-109.0/data
+    4. /opt/taffish/databases/interproscan/5.78-109.0/data
 
   One-off path:
     TAFFISH_INTERPROSCAN_DATA_PATH=/abs/path/interproscan-data \

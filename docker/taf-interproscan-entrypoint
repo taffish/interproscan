@@ -31,9 +31,9 @@ if [[ "$needs_data_check" == "1" && "$skip_data_check" != "1" && ! -d "${INTERPR
   cat >&2 <<'EOF'
 taf-interproscan: InterProScan data directory is not mounted.
 
-This TAFFISH app packages the InterProScan 5.77-108.0 software runtime, but it
+This TAFFISH app packages the InterProScan 5.78-109.0 software runtime, but it
 does not bundle the large InterProScan data archive. Download the matching
-interproscan-data-5.77-108.0.tar.gz package from the official EBI distribution,
+interproscan-data-5.78-109.0.tar.gz package from the official EBI distribution,
 verify its checksum, and make the extracted data directory available at:
 
   /opt/interproscan/data
@@ -41,9 +41,9 @@ verify its checksum, and make the extracted data directory available at:
 taf-interproscan can automatically mount a prepared host data directory from:
 
   TAFFISH_INTERPROSCAN_DATA_PATH
-  ~/.local/share/taffish/databases/interproscan/5.77-108.0/data
-  /usr/local/share/taffish/databases/interproscan/5.77-108.0/data
-  /opt/taffish/databases/interproscan/5.77-108.0/data
+  ~/.local/share/taffish/databases/interproscan/5.78-109.0/data
+  /usr/local/share/taffish/databases/interproscan/5.78-109.0/data
+  /opt/taffish/databases/interproscan/5.78-109.0/data
 
 To prepare the data, cd into the host database root and run:
 

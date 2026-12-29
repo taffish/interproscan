@@ -1,38 +1,39 @@
-# taf-interproscan
+# InterProScan
 
-TAFFISH wrapper for [InterProScan](https://www.ebi.ac.uk/interpro/), the
-InterPro protein sequence analysis system for protein family, domain, site,
-GO-term, pathway, and functional annotation workflows.
+InterProScan annotates protein sequences with family, domain and site information and can report Gene Ontology terms and pathways.
 
-This repository packages upstream InterProScan `5.78-109.0` as a TAFFISH tool
-app. It uses the official `interpro/interproscan:5.78-109.0` software image as
-the base image, keeps the InterProScan runtime layout intact, and deliberately
-does not bundle the large InterProScan data archive.
+> If you use TAFFISH in your research, please [cite the TAFFISH paper](https://doi.org/10.1093/bioinformatics/btag825).
 
-## Package Identity
+**TAFFISH Tool** · `interproscan` · `5.78-109.0-r1` · [Upstream](https://www.ebi.ac.uk/interpro/) · [TAFFISH Hub](https://taffish.github.io/en/apps/interproscan/5.78-109.0-r1/)
 
-- name: `interproscan`
-- command: `taf-interproscan`
-- version: `5.78-109.0-r1`
-- kind: `tool`
-- image: `ghcr.io/taffish/interproscan:5.78-109.0-r1`
-- upstream: InterProScan `5.78-109.0`
-- runtime version: `InterProScan version 5.78-109.0`
-- default command: `taf-interproscan-entrypoint`
-- upstream command: `interproscan.sh`
-- native platform: `linux/amd64`
+**[Installation](#installation) · [Quick Start](#quick-start) · [Usage](#usage) · [Inputs and Outputs](#inputs-and-outputs) · [Technical Details](#technical-details) · [Citation](#license-and-citation)**
 
-The `5.78-109.0` version is intentionally kept complete. Upstream InterProScan
-versions bind an InterProScan software release (`5.78`) to an InterPro data
-release (`109.0`), and the software/data archive must match.
+## Installation
 
-## Install
+New to TAFFISH? [Install TAFFISH](https://github.com/taffish/taffish-docs/blob/main/en/quick-start.en.md#install-taffish) and prepare a supported container backend first.
+
+Container platforms: `linux/amd64`.
+
+> **Before installation:** Check the [component and data terms](#license-and-citation) for this release. The packaging license does not replace those terms.
 
 ```sh
-taf install interproscan
+taf update
+taf install interproscan 5.78-109.0-r1
 ```
 
-## Basic Usage
+## Quick Start
+
+Run in the directory where you plan to prepare the matching InterProScan data release. No protein FASTA is needed for this preview.
+
+```sh
+taf-interproscan-v5.78-109.0-r1 interproscan-download-data --dry-run
+```
+
+Read the download plan in the terminal. The dry run does not install the data or scan any sequences.
+
+## Usage
+
+### Basic Usage
 
 Show TAFFISH wrapper help:
 
@@ -87,7 +88,8 @@ taf-interproscan python3 --version
 taf-interproscan ls /opt/interproscan/bin
 ```
 
-## Data Setup
+<details>
+<summary>Data Setup</summary>
 
 The official InterProScan container does not include the required analysis data.
 Full analyses require the matching data package from the official EBI
@@ -97,7 +99,7 @@ distribution:
 https://ftp.ebi.ac.uk/pub/software/unix/iprscan/5/5.78-109.0/alt/
 ```
 
-### Recommended helper setup
+#### Recommended helper setup
 
 The helper is packaged inside the image. It downloads the fixed
 `interproscan-data-5.78-109.0.tar.gz` archive, downloads or uses the `.md5`
@@ -144,7 +146,7 @@ If rootful Docker leaves host files owned by root, fix ownership on the host:
 sudo chown -R "$(id -u):$(id -g)" <database-root>
 ```
 
-### Persistent reuse and auto-mount
+#### Persistent reuse and auto-mount
 
 `taf-interproscan` automatically mounts an existing data directory read-only to
 the in-container InterProScan path:
@@ -197,7 +199,7 @@ target is not readable or not allowed by Docker Desktop, Podman, or Apptainer,
 set `TAFFISH_INTERPROSCAN_DATA_PATH` to a backend-visible real path or use the
 manual backend args above.
 
-### Manual official setup
+#### Manual official setup
 
 Manual setup is equivalent to the helper:
 
@@ -216,21 +218,9 @@ After extraction, confirm that the final directory exists:
 ~/.local/share/taffish/databases/interproscan/5.78-109.0/data
 ```
 
-## Reproducibility And Network
+</details>
 
-InterProScan can use the EBI match lookup web service by default. For TAFFISH
-flows and reproducible offline runs, prefer:
-
-```text
--dp
---disable-precalc
-```
-
-This forces local calculations against the mounted data archive and avoids
-runtime dependence on the remote match lookup service. The packaged data helper
-requires network access only when the user explicitly runs it.
-
-## Common Options
+### Common Options
 
 - `-i, --input FILE`: protein or nucleotide FASTA input
 - `-t, --seqtype p|n`: sequence type, protein by default
@@ -250,7 +240,84 @@ requires network access only when the user explicitly runs it.
 Typical output formats are TSV, XML, JSON, and GFF3. The exact files depend on
 the selected `-f`, `-d`, `-b`, and `-o` options.
 
-## Runtime Contents
+### TAFFISH help
+
+```sh
+taf-interproscan-v5.78-109.0-r1 --help
+```
+
+See [this release on TAFFISH Hub](https://taffish.github.io/en/apps/interproscan/5.78-109.0-r1/) for the original help and, where available, structured guides, parameters and command previews.
+
+## Inputs and Outputs
+
+Scans use protein or nucleotide FASTA and a matching external InterProScan data directory. The protein example writes TSV, XML and GFF3 files to the selected output directory.
+
+## Technical Details
+
+Release: [v5.78-109.0-r1](https://github.com/taffish/interproscan/tree/v5.78-109.0-r1) · [Package manifest](https://github.com/taffish/interproscan/blob/bec2e96c1bc93c06bc7d4d7129fc390ae05ea209/taffish.toml) · Image: `ghcr.io/taffish/interproscan:5.78-109.0-r1`
+
+<details>
+<summary>Package overview</summary>
+
+TAFFISH wrapper for [InterProScan](https://www.ebi.ac.uk/interpro/), the
+InterPro protein sequence analysis system for protein family, domain, site,
+GO-term, pathway, and functional annotation workflows.
+
+This repository packages upstream InterProScan `5.78-109.0` as a TAFFISH tool
+app. It uses the official `interpro/interproscan:5.78-109.0` software image as
+the base image, keeps the InterProScan runtime layout intact, and deliberately
+does not bundle the large InterProScan data archive.
+
+</details>
+
+<details>
+<summary>Package Identity</summary>
+
+- name: `interproscan`
+- command: `taf-interproscan`
+- version: `5.78-109.0-r1`
+- kind: `tool`
+- image: `ghcr.io/taffish/interproscan:5.78-109.0-r1`
+- upstream: InterProScan `5.78-109.0`
+- runtime version: `InterProScan version 5.78-109.0`
+- default command: `taf-interproscan-entrypoint`
+- upstream command: `interproscan.sh`
+- native platform: `linux/amd64`
+
+The `5.78-109.0` version is intentionally kept complete. Upstream InterProScan
+versions bind an InterProScan software release (`5.78`) to an InterPro data
+release (`109.0`), and the software/data archive must match.
+
+</details>
+
+<details>
+<summary>Installation notes and alternatives</summary>
+
+```sh
+taf install interproscan
+```
+
+</details>
+
+<details>
+<summary>Reproducibility And Network</summary>
+
+InterProScan can use the EBI match lookup web service by default. For TAFFISH
+flows and reproducible offline runs, prefer:
+
+```text
+-dp
+--disable-precalc
+```
+
+This forces local calculations against the mounted data archive and avoids
+runtime dependence on the remote match lookup service. The packaged data helper
+requires network access only when the user explicitly runs it.
+
+</details>
+
+<details>
+<summary>Runtime Contents</summary>
 
 The image is based on the official Docker image:
 
@@ -276,7 +343,10 @@ The data directory is not packaged:
 /opt/interproscan/data
 ```
 
-## Platform
+</details>
+
+<details>
+<summary>Platform</summary>
 
 The official `interpro/interproscan:5.78-109.0` image is published as
 `linux/amd64`. This TAFFISH release therefore declares native support for
@@ -287,7 +357,10 @@ Apple Silicon and other arm64 hosts can run the amd64 image through normal
 Docker/Podman emulation. This is not native arm64 support. Apptainer behavior
 depends on whether the host/site can run amd64 containers.
 
-## Boundaries
+</details>
+
+<details>
+<summary>Boundaries</summary>
 
 This app packages the InterProScan software runtime only. It does not include:
 
@@ -304,7 +377,10 @@ ProSiteProfiles, SFLD, SMART, and SUPERFAMILY. Actual availability during a
 scan depends on mounting the matching data archive and, for restricted tools,
 installing licensed components under the locations expected by InterProScan.
 
-## Smoke Coverage
+</details>
+
+<details>
+<summary>Smoke Coverage</summary>
 
 The TAFFISH smoke metadata validates:
 
@@ -323,7 +399,13 @@ Smoke does not download the production data archive and does not run a full
 InterProScan analysis. Full scientific validation should be run with a mounted
 data archive and representative inputs for the intended workflow.
 
-## License And Citation
+</details>
+
+## License and Citation
+
+TAFFISH packaging: `Apache-2.0`.
+
+Upstream license information: Apache-2.0; bundled member database binaries, models, data, and optional licensed analyses have separate upstream terms.
 
 The TAFFISH app packaging files are licensed under Apache-2.0.
 
@@ -339,3 +421,7 @@ Useful citations:
   classification. DOI: `10.1093/bioinformatics/btu031`; PMID: `24451626`.
 - Blum et al. 2025. InterPro in 2025. DOI: `10.1093/nar/gkae1082`;
   PMID: `39565202`.
+
+### Citing TAFFISH
+
+Han K et al. [TAFFISH: shell-native command-level reproducibility for bioinformatics](https://doi.org/10.1093/bioinformatics/btag825). *Bioinformatics*. 2026;42(12):btag825.

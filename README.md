@@ -8,6 +8,12 @@ InterProScan annotates protein sequences with family, domain and site informatio
 
 **[Installation](#installation) · [Quick Start](#quick-start) · [Usage](#usage) · [Inputs and Outputs](#inputs-and-outputs) · [Technical Details](#technical-details) · [Citation](#license-and-citation)**
 
+## What's Included
+
+InterProScan 5.78-109.0 launches `interproscan.sh` for functional annotation. Scans need the matching external data archive and can contact the EBI lookup service unless precalculated matches are disabled.
+
+The `interproscan-download-data` helper, also available as `interproscan-download-data-5.78-109.0`, downloads and extracts the data. Its `--remove-archive` option deletes the archive and checksum file. Licensed components such as Phobius, SignalP and TMHMM are separate.
+
 ## Installation
 
 New to TAFFISH? [Install TAFFISH](https://github.com/taffish/taffish-docs/blob/main/en/quick-start.en.md#install-taffish) and prepare a supported container backend first.

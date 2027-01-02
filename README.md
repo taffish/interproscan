@@ -8,7 +8,7 @@ InterProScan is developed by the [InterProScan project](https://www.ebi.ac.uk/in
 
 **TAFFISH Tool** · `interproscan` · `5.78-109.0-r1`
 
-📖 **Documentation** — Find installation instructions and package help on [TAFFISH Hub](https://taffish.github.io/en/apps/interproscan/5.78-109.0-r1/).\
+📖 **Usage guide** — See how to install and use this version on [TAFFISH Hub](https://taffish.github.io/en/apps/interproscan/5.78-109.0-r1/).\
 📦 **Container images** — Available on [Docker Hub](https://hub.docker.com/r/taffish/interproscan) and [GHCR](https://github.com/taffish/interproscan/pkgs/container/interproscan).
 
 **[Installation](#installation) · [Quick Start](#quick-start) · [Usage](#usage) · [Inputs and Outputs](#inputs-and-outputs) · [Technical Details](#technical-details) · [Citation](#license-and-citation)**
